@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Raw Wi-Fi captures containing network identifiers
+/data/raw/wifi/wifi_bss_observations.csv
+/data/raw/wifi/labelled_experiments.csv
+/data/raw/wifi/wifi_rssi.csv
+/data/raw/wifi/wifi_rssi_windows.csv

@@ -1,0 +1,2 @@
+timestamp,scan_seconds,ble_device_count,average_rssi,minimum_rssi,maximum_rssi
+2026-12-01T19:40:50.720560+00:00,15,4,-81.5,-96,-61

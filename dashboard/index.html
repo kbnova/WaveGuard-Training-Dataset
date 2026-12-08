@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResQSense | Wi-Fi Research Dashboard</title>
+
+<style>
+:root {
+  --bg: #0b1120;
+  --panel: #121c2e;
+  --border: #26344b;
+  --text: #e8eef8;
+  --muted: #94a3b8;
+  --blue: #55a7ff;
+  --orange: #ffad66;
+  --green: #56d6a0;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 28px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+main {
+  max-width: 1250px;
+  margin: auto;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 30px;
+  letter-spacing: -1px;
+}
+
+.subtitle {
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+.status {
+  color: var(--green);
+  border: 1px solid #285c4a;
+  background: #102c25;
+  padding: 8px 13px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.card, .panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.card {
+  padding: 20px;
+}
+
+.metric-label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.metric-value {
+  font-size: 30px;
+  font-weight: 700;
+  margin-top: 12px;
+}
+
+.panel {
+  padding: 22px;
+  margin-bottom: 20px;
+}
+
+.panel h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.description {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.chart {
+  width: 100%;
+  height: 300px;
+  display: block;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+select, button {
+  background: #1b2940;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--blue);
+}
+
+.legend {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 14px;
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 7px;
+}
+
+
+.baseline-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 18px 0;
+}
+
+.baseline-metrics .card {
+  min-width: 0;
+}
+
+.baseline-note {
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 12px 0 0;
+}
+
+@media (max-width: 600px) {
+  .baseline-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+
+.notice {
+  color: var(--muted);
+  background: #172238;
+  border-left: 3px solid var(--blue);
+  padding: 14px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 12px;
+}
+
+#error {
+  color: #ff8d8d;
+  margin-bottom: 15px;
+}
+
+@media (max-width: 800px) {
+  body { padding: 15px; }
+  .metrics { grid-template-columns: repeat(2, 1fr); }
+  header { align-items: flex-start; flex-direction: column; }
+}
+
+@media (max-width: 450px) {
+  .metrics { grid-template-columns: 1fr 1fr; }
+  .metric-value { font-size: 24px; }
+  .panel { padding: 15px; }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<header>
+  <div>
+    <h1>ResQSense</h1>
+    <div class="subtitle">Wi-Fi Signal Research & Movement Estimation</div>
+  </div>
+  <div class="status">● LOCAL RESEARCH DEMO</div>
+</header>
+
+<div id="error"></div>
+
+<section class="metrics">
+  <div class="card">
+    <div class="metric-label">Observations</div>
+    <div class="metric-value" id="total">—</div>
+  </div>
+  <div class="card">
+    <div class="metric-label">Experiment Sessions</div>
+    <div class="metric-value" id="sessions">—</div>
+  </div>
+  <div class="card">
+    <div class="metric-label">Access Points</div>
+    <div class="metric-value" id="aps">—</div>
+  </div>
+  <div class="card">
+    <div class="metric-label">Average RSSI</div>
+    <div class="metric-value" id="average">—</div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>RSSI Signal Observations</h2>
+  <div class="description">
+    Recorded Wi-Fi signal strength across experiment observations
+  </div>
+
+  <div class="controls">
+    <label for="condition">Condition:</label>
+    <select id="condition">
+      <option value="all">All conditions</option>
+      <option value="person_moving">Person moving</option>
+      <option value="person_stationary">Person stationary</option>
+    </select>
+
+    <label for="session">Session:</label>
+    <select id="session">
+      <option value="all">All sessions</option>
+    </select>
+
+    <button id="reload">Reload CSV</button>
+  </div>
+
+  <canvas id="signalChart" class="chart"></canvas>
+
+  <div class="legend">
+    <span><i class="dot" style="background:var(--blue)"></i>Moving</span>
+    <span><i class="dot" style="background:var(--orange)"></i>Stationary</span>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Average RSSI by Access Point</h2>
+  <div class="description">
+    Average signal strength for each anonymized access point
+  </div>
+  <canvas id="apChart" class="chart"></canvas>
+</section>
+
+<section class="panel">
+  <h2>Movement Baseline Results</h2>
+  <div class="description">
+    Preliminary model evaluation using Leave-One-Session-Out validation
+  </div>
+
+  <div class="baseline-metrics">
+    <div class="card">
+      <div class="metric-label">Window Accuracy</div>
+      <div class="metric-value">47.9%</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Windows Tested</div>
+      <div class="metric-value">48</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Sessions Correct</div>
+      <div class="metric-value">2 / 6</div>
+    </div>
+  </div>
+
+  <p class="baseline-note">
+    Stationary F1-score: 0.51 · Moving F1-score: 0.44
+  </p>
+  <p class="baseline-note">
+    The baseline did not demonstrate reliable movement classification.
+    Its performance is approximately at chance level and requires further
+    controlled experiments.
+  </p>
+</section>
+
+<div class="notice">
+  <strong>Research limitation:</strong>
+  This dashboard displays recorded Wi-Fi RSSI observations and
+  experiment labels. It does not independently detect a human,
+  identify an injured person, or provide a validated rescue
+  capability. Signal changes may also result from interference,
+  access-point variation, or environmental conditions.
+</div>
+
+<footer>
+  ResQSense · Local data processing · Experimental prototype
+</footer>
+
+</main>
+
+<script>
+let records = [];
+
+const $ = id => document.getElementById(id);
+
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/);
+  const headers = lines.shift().split(",");
+
+  return lines.map(line => {
+    const values = line.split(",");
+    const row = {};
+
+    headers.forEach((header, i) => {
+      row[header] = values[i];
+    });
+
+    row.rssi_dbm = Number(row.rssi_dbm);
+    row.frequency_mhz = Number(row.frequency_mhz);
+
+    return row;
+  }).filter(row =>
+    Number.isFinite(row.rssi_dbm) &&
+    row.condition &&
+    row.session_id &&
+    row.ap_id
+  );
+}
+
+async function loadData() {
+  $("error").textContent = "";
+
+  try {
+    const response = await fetch("/data/processed/wifi_clean.csv");
+
+    if (!response.ok) {
+      throw new Error("Could not load wifi_clean.csv");
+    }
+
+    const text = await response.text();
+    records = parseCSV(text);
+
+    updateMetrics();
+    updateSessionOptions();
+    drawAll();
+  } catch (error) {
+    $("error").textContent =
+      error.message +
+      ". Start the local server from the ResQSense project root.";
+  }
+}
+
+function updateMetrics() {
+  const sessions = new Set(records.map(r => r.session_id));
+  const aps = new Set(records.map(r => r.ap_id));
+
+  const avg = records.reduce((sum, r) => sum + r.rssi_dbm, 0)
+    / (records.length || 1);
+
+  $("total").textContent = records.length;
+  $("sessions").textContent = sessions.size;
+  $("aps").textContent = aps.size;
+  $("average").textContent = avg.toFixed(1) + " dBm";
+}
+
+function updateSessionOptions() {
+  const select = $("session");
+  const previous = select.value;
+
+  select.innerHTML = '<option value="all">All sessions</option>';
+
+  [...new Set(records.map(r => r.session_id))]
+    .sort()
+    .forEach(id => {
+      const option = document.createElement("option");
+      option.value = id;
+      option.textContent = id;
+      select.appendChild(option);
+    });
+
+  if ([...select.options].some(o => o.value === previous)) {
+    select.value = previous;
+  }
+}
+
+function filteredRecords() {
+  const condition = $("condition").value;
+  const session = $("session").value;
+
+  return records.filter(r =>
+    (condition === "all" || r.condition === condition) &&
+    (session === "all" || r.session_id === session)
+  );
+}
+
+function setupCanvas(canvas) {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+
+  canvas.width = Math.max(1, rect.width * dpr);
+  canvas.height = Math.max(1, rect.height * dpr);
+
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+
+  return {
+    ctx,
+    width: rect.width,
+    height: rect.height
+  };
+}
+
+function drawSignalChart(data) {
+  const canvas = $("signalChart");
+  const {ctx, width, height} = setupCanvas(canvas);
+
+  ctx.clearRect(0, 0, width, height);
+
+  const left = 48;
+  const right = 12;
+  const top = 15;
+  const bottom = 35;
+
+  const plotW = width - left - right;
+  const plotH = height - top - bottom;
+
+  const min = -100;
+  const max = -20;
+
+  ctx.font = "12px system-ui";
+  ctx.fillStyle = "#94a3b8";
+  ctx.strokeStyle = "#26344b";
+  ctx.lineWidth = 1;
+
+  for (let value = min; value <= max; value += 20) {
+    const y = top + (max - value) / (max - min) * plotH;
+
+    ctx.beginPath();
+    ctx.moveTo(left, y);
+    ctx.lineTo(width - right, y);
+    ctx.stroke();
+
+    ctx.fillText(value, 5, y + 4);
+  }
+
+  const moving = data.filter(r => r.condition === "person_moving");
+  const stationary = data.filter(r => r.condition === "person_stationary");
+
+  function drawPoints(rows, color) {
+    rows.forEach((r, i) => {
+      const x = left + (i / Math.max(rows.length - 1, 1)) * plotW;
+      const y = top + (max - r.rssi_dbm) / (max - min) * plotH;
+
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.7;
+      ctx.beginPath();
+      ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.globalAlpha = 1;
+  }
+
+  drawPoints(moving, "#55a7ff");
+  drawPoints(stationary, "#ffad66");
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.fillText("Observation order →", left, height - 8);
+}
+
+function drawAPChart(data) {
+  const canvas = $("apChart");
+  const {ctx, width, height} = setupCanvas(canvas);
+
+  ctx.clearRect(0, 0, width, height);
+
+  const grouped = {};
+
+  data.forEach(r => {
+    if (!grouped[r.ap_id]) {
+      grouped[r.ap_id] = {
+        person_moving: [],
+        person_stationary: []
+      };
+    }
+
+    grouped[r.ap_id][r.condition].push(r.rssi_dbm);
+  });
+
+  const aps = Object.keys(grouped).sort();
+
+  const left = 48;
+  const right = 12;
+  const top = 15;
+  const bottom = 55;
+  const plotW = width - left - right;
+  const plotH = height - top - bottom;
+
+  const min = -100;
+  const max = 0;
+
+  ctx.font = "11px system-ui";
+  ctx.fillStyle = "#94a3b8";
+  ctx.strokeStyle = "#26344b";
+
+  for (let value = min; value <= max; value += 20) {
+    const y = top + (max - value) / (max - min) * plotH;
+
+    ctx.beginPath();
+    ctx.moveTo(left, y);
+    ctx.lineTo(width - right, y);
+    ctx.stroke();
+
+    ctx.fillText(value, 5, y + 4);
+  }
+
+  const groupW = plotW / Math.max(aps.length, 1);
+  const barW = Math.min(22, groupW * 0.3);
+
+  function average(values) {
+    if (!values.length) return null;
+    return values.reduce((a, b) => a + b, 0) / values.length;
+  }
+
+  aps.forEach((ap, i) => {
+    const group = grouped[ap];
+    const values = [
+      average(group.person_moving),
+      average(group.person_stationary)
+    ];
+
+    values.forEach((value, j) => {
+      if (value === null) return;
+
+      const x = left + i * groupW + groupW / 2
+        + (j === 0 ? -barW : 0);
+
+      const y = top + (max - value) / (max - min) * plotH;
+      const barH = top + plotH - y;
+
+      ctx.fillStyle = j === 0 ? "#55a7ff" : "#ffad66";
+      ctx.fillRect(x, y, barW - 2, barH);
+    });
+
+    ctx.save();
+    ctx.translate(left + i * groupW + groupW / 2, height - 12);
+    ctx.rotate(-0.5);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillText(ap, 0, 0);
+    ctx.restore();
+  });
+}
+
+function drawAll() {
+  const data = filteredRecords();
+  drawSignalChart(data);
+  drawAPChart(data);
+}
+
+$("condition").addEventListener("change", drawAll);
+$("session").addEventListener("change", drawAll);
+$("reload").addEventListener("click", loadData);
+
+window.addEventListener("resize", drawAll);
+
+loadData();
+</script>
+</body>
+</html>
